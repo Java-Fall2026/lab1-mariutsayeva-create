@@ -1,3 +1,4 @@
+
 plugins {
     id 'java'
     id 'application'
@@ -9,8 +10,13 @@ java {
     }
 }
 
+dependencies {
+    implementation 'org.slf4j:slf4j-api:2.0.16'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.5.16'
+}
+
 application {
-    mainClass = 'ua.Main' // <-- your main class, e.g. 'ua.hotel.Main'
+    mainClass = 'ua.Main'
 }
 
 tasks.withType(JavaCompile).configureEach {
