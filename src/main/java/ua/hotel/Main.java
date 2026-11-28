@@ -1,88 +1,41 @@
+
 package ua.hotel;
 
-import ua.hotel.model.*;
-import ua.hotel.util.HotelUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import ua.hotel.model.Room;
+import ua.hotel.util.RoomLoader;
 
-import java.time.LocalDate;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
 
 public class Main {
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
-
-        System.out.println("=== HOTEL BOOKING SYSTEM ===");
-
+        // Scenario 1: Read rooms from CSV
         try {
-            Guest guest = new Guest(
-                    "AB123456",
-                    "Anna",
-                    "Marius",
-                    LocalDate.of(1998, 5, 15)
-            );
+            List<Room> rooms = RoomLoader.loadRooms(Path.of("data/rooms.csv"));
 
-            Room room = new Room(101, RoomType.DOUBLE, 1200.0);
+            log.info("Successfully loaded {} valid rooms", rooms.size());
+            rooms.forEach(System.out::println);
 
-            Booking booking = new Booking(
-                    "BOOK-1001",
-                    guest,
-                    room,
-                    LocalDate.of(2026, 12, 10),
-                    LocalDate.of(2026, 12, 15),
-                    BookingStatus.CONFIRMED
-            );
-
-            HotelPayment payment = new HotelPayment(
-                    "PAY-8801",
-                    booking,
-                    HotelUtils.totalPrice(booking),
-                    LocalDate.of(2026, 12, 10)
-            );
-
-            System.out.println(guest);
-            System.out.println(room);
-            System.out.println(booking);
-            System.out.println(payment);
-
-            System.out.println("Nights: " + HotelUtils.nights(booking));
-            System.out.println("Total price: " + HotelUtils.totalPrice(booking));
-            System.out.println("Room description: " + describeRoomType(room.type()));
-            System.out.println("Booking message: " + describeBookingStatus(booking.status()));
-            System.out.println("Price factor: " + room.type().getPriceFactor());
-
-        } catch (IllegalArgumentException | NullPointerException e) {
-            System.out.println("Error: " + e.getMessage());
+        } catch (IOException e) {
+            log.error("Could not read rooms.csv", e);
         }
 
-        System.out.println("\n--- ERROR SCENARIOS ---");
-
+        // Scenario 2: Handle a missing file
         try {
-            new Room(-1, RoomType.SINGLE, 100.0);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Room validation: " + e.getMessage());
+            RoomLoader.loadRooms(Path.of("data/missing-rooms.csv"));
+        } catch (IOException e) {
+            log.error("Missing file handled", e);
         }
 
-        try {
-            new Guest("P123", "John", "Smith",
-                    LocalDate.of(2015, 1, 1));
-        } catch (IllegalArgumentException e) {
-            System.out.println("Guest validation: " + e.getMessage());
-        }
-    }
+        // Scenario 3: Continue application after an error
+        log.info("Application continues running");
 
-    public static String describeRoomType(RoomType type) {
-        return switch (type) {
-            case SINGLE -> "Single room";
-            case DOUBLE -> "Double room";
-            case SUITE -> "Suite";
-            case DELUXE -> "Deluxe room";
-        };
-    }
-
-    public static String describeBookingStatus(BookingStatus status) {
-        return switch (status) {
-            case CONFIRMED -> "Booking is confirmed";
-            case CHECKED_IN -> "Guest has checked in";
-            case CHECKED_OUT -> "Guest has checked out";
-            case CANCELLED -> "Booking is cancelled";
-        };
+        // Scenario 4: Finish execution
+        log.info("Program finished");
     }
 }
