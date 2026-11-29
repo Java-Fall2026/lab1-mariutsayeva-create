@@ -1,6 +1,9 @@
 
 package ua.hotel;
 
+import ua.hotel.model.Room;
+import ua.hotel.RoomType;
+
 import ua.common.GenericRepository;
 import ua.common.SortOrder;
 
