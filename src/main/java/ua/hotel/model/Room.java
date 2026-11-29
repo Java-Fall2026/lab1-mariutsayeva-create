@@ -1,14 +1,18 @@
-package ua.hotel.model;
+package ua.hotel;
 
-public record Room(int roomNumber, RoomType type, double pricePerNight) {
+public record Room(
+        int roomNumber,
+        RoomType type,
+        double pricePerNight
+) implements Comparable<Room> {
 
-    public Room {
-        if (roomNumber < 1 || roomNumber > 999)
-            throw new IllegalArgumentException("Invalid room number");
-        if (type == null)
-            throw new IllegalArgumentException("Room type must not be null");
-        if (!Double.isFinite(pricePerNight) || pricePerNight <= 0)
-            throw new IllegalArgumentException("Price must be positive");
+    @Override
+    public int compareTo(Room other) {
+        return Integer.compare(this.roomNumber, other.roomNumber);
+    }
+
+    public int getRoomNumber() {
+        return roomNumber;
     }
 
     public double getPricePerNight() {
