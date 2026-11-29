@@ -1,13 +1,26 @@
-@Override
-public int compareTo(Guest other) {
-    int result = passportNumber.compareTo(other.passportNumber);
-    if (result != 0) return result;
 
-    result = firstName.compareTo(other.firstName);
-    if (result != 0) return result;
+package ua.hotel.model;
 
-    result = lastName.compareTo(other.lastName);
-    if (result != 0) return result;
+import java.time.LocalDate;
 
-    return birthDate.compareTo(other.birthDate);
+public record Guest(
+        String passportNumber,
+        String firstName,
+        String lastName,
+        LocalDate birthDate
+) implements Comparable<Guest> {
+
+    @Override
+    public int compareTo(Guest other) {
+        int result = passportNumber.compareTo(other.passportNumber);
+        if (result != 0) return result;
+
+        result = firstName.compareTo(other.firstName);
+        if (result != 0) return result;
+
+        result = lastName.compareTo(other.lastName);
+        if (result != 0) return result;
+
+        return birthDate.compareTo(other.birthDate);
+    }
 }
