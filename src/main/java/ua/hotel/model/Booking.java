@@ -1,5 +1,7 @@
 package ua.hotel.model;
 
+import ua.hotel.Guest;
+import ua.hotel.Room;
 import java.time.LocalDate;
 
 public record Booking(
