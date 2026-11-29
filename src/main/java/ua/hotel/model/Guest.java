@@ -1,29 +1,14 @@
-package ua.hotel.model;
-
-import java.time.LocalDate;
-import java.time.Period;
+package ua.hotel;
 
 public record Guest(
         String passportNumber,
         String firstName,
         String lastName,
-        LocalDate birthDate
-) {
-    public Guest {
-        if (passportNumber == null || passportNumber.isBlank())
-            throw new IllegalArgumentException("Passport number must not be empty");
-        if (firstName == null || firstName.isBlank())
-            throw new IllegalArgumentException("First name must not be empty");
-        if (lastName == null || lastName.isBlank())
-            throw new IllegalArgumentException("Last name must not be empty");
-        if (birthDate == null)
-            throw new IllegalArgumentException("Birth date must not be null");
-        if (birthDate.isAfter(LocalDate.now()) ||
-                Period.between(birthDate, LocalDate.now()).getYears() < 18)
-            throw new IllegalArgumentException("Guest must be at least 18 years old");
+        java.time.LocalDate birthDate
+) implements Comparable<Guest> {
 
-        passportNumber = passportNumber.trim();
-        firstName = firstName.trim();
-        lastName = lastName.trim();
+    @Override
+    public int compareTo(Guest other) {
+        return this.passportNumber.compareTo(other.passportNumber);
     }
 }
