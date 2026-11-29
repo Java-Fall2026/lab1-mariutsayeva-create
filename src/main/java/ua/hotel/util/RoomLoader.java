@@ -3,8 +3,8 @@ package ua.hotel.util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ua.hotel.InvalidDataException;
-import ua.hotel.model.Room;
-import ua.hotel.model.RoomType;
+import ua.hotel.Room;
+import ua.hotel.RoomType;
 
 import java.io.BufferedReader;
 import java.io.IOException;
