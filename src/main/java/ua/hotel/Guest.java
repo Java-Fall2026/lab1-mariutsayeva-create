@@ -1,5 +1,5 @@
 
-package ua.hotel.model;
+package ua.hotel;
 
 import java.time.LocalDate;
 
