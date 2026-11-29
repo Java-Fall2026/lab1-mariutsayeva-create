@@ -1,9 +1,11 @@
+
 package ua.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -13,24 +15,33 @@ public class GenericRepository<T> {
     private static final Logger log =
             LoggerFactory.getLogger(GenericRepository.class);
 
+    private final String repositoryName;
     private final List<T> items = new ArrayList<>();
     private final IdentityExtractor<T> identityExtractor;
 
     public GenericRepository(IdentityExtractor<T> identityExtractor) {
+        this("repository", identityExtractor);
+    }
+
+    public GenericRepository(
+            String repositoryName,
+            IdentityExtractor<T> identityExtractor) {
+        this.repositoryName = Objects.requireNonNull(repositoryName);
         this.identityExtractor = Objects.requireNonNull(identityExtractor);
     }
 
     public boolean add(T item) {
         Objects.requireNonNull(item);
+
         Object identity = identityExtractor.getIdentity(item);
 
         if (findByIdentity(identity).isPresent()) {
-            log.warn("Duplicate item with identity: {}", identity);
+            log.warn("{}: duplicate identity {}", repositoryName, identity);
             return false;
         }
 
         items.add(item);
-        log.info("Item added with identity: {}", identity);
+        log.info("{}: added item {}", repositoryName, identity);
         return true;
     }
 
@@ -39,24 +50,72 @@ public class GenericRepository<T> {
                 Objects.equals(identityExtractor.getIdentity(item), identity));
 
         if (removed) {
-            log.info("Item removed with identity: {}", identity);
+            log.info("{}: removed item {}", repositoryName, identity);
         } else {
-            log.warn("Item not found for removal: {}", identity);
+            log.warn("{}: item {} not found", repositoryName, identity);
         }
 
         return removed;
     }
 
     public List<T> getAll() {
-        log.info("Returning all {} items", items.size());
+        log.info("{}: returning {} items", repositoryName, items.size());
         return List.copyOf(items);
     }
 
     public Optional<T> findByIdentity(Object identity) {
-        return items.stream()
+        Optional<T> result = items.stream()
                 .filter(item -> Objects.equals(
                         identityExtractor.getIdentity(item), identity))
                 .findFirst();
+
+        logSearch("identity " + identity, result.isPresent() ? 1 : 0);
+        return result;
+    }
+
+    public List<T> findAllSorted(Comparator<T> comparator) {
+        List<T> result = items.stream()
+                .sorted(comparator)
+                .collect(Collectors.toList());
+
+        log.info("{}: sorted by comparator, {} items",
+                repositoryName, result.size());
+
+        return result;
+    }
+
+    public List<T> findAllSortedByIdentity(SortOrder order) {
+        Comparator<T> comparator = this::compareByIdentity;
+
+        if (order == SortOrder.DESC) {
+            comparator = comparator.reversed();
+        }
+
+        List<T> result = items.stream()
+                .sorted(comparator)
+                .collect(Collectors.toList());
+
+        log.info("{}: sorted by identity {}, {} items",
+                repositoryName, order, result.size());
+
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private int compareByIdentity(T first, T second) {
+        Object firstId = identityExtractor.getIdentity(first);
+        Object secondId = identityExtractor.getIdentity(second);
+
+        if (firstId == null && secondId == null) return 0;
+        if (firstId == null) return -1;
+        if (secondId == null) return 1;
+
+        if (!(firstId instanceof Comparable<?>)) {
+            throw new IllegalStateException(
+                    "Identity must implement Comparable");
+        }
+
+        return ((Comparable<Object>) firstId).compareTo(secondId);
     }
 
     public List<T> findBy(Predicate<T> predicate) {
@@ -64,47 +123,48 @@ public class GenericRepository<T> {
                 .filter(predicate)
                 .collect(Collectors.toList());
 
-        log.info("Found {} matching items", result.size());
+        logSearch("custom criteria", result.size());
+        return result;
+    }
+
+    public Optional<T> findFirst(Predicate<T> predicate) {
+        Optional<T> result = items.stream()
+                .filter(predicate)
+                .findFirst();
+
+        logSearch("findFirst", result.isPresent() ? 1 : 0);
+        return result;
+    }
+
+    public <K> Map<K, List<T>> groupBy(Function<T, K> classifier) {
+        Map<K, List<T>> result = items.stream()
+                .collect(Collectors.groupingBy(classifier));
+
+        log.info("{}: created {} groups", repositoryName, result.size());
+        return result;
+    }
+
+    public <K> Map<K, Long> countBy(Function<T, K> classifier) {
+        Map<K, Long> result = items.stream()
+                .collect(Collectors.groupingBy(
+                        classifier, Collectors.counting()));
+
+        log.info("{}: counted {} groups", repositoryName, result.size());
         return result;
     }
 
     public Stream<T> stream() {
-        log.info("Creating stream for {} items", items.size());
+        log.info("{}: creating stream", repositoryName);
         return items.stream();
     }
 
-    public List<T> getSorted(Comparator<T> comparator, SortOrder order) {
-        Comparator<T> finalComparator = order == SortOrder.DESC
-                ? comparator.reversed()
-                : comparator;
-
-        List<T> result = items.stream()
-                .sorted(finalComparator)
-                .collect(Collectors.toList());
-
-        log.info("Sorted {} items in {} order", result.size(), order);
-        return result;
-    }
-
-    public List<T> getSortedNatural(SortOrder order) {
-        return getSorted((a, b) -> {
-            @SuppressWarnings("unchecked")
-            Comparable<T> comparable = (Comparable<T>) a;
-            return comparable.compareTo(b);
-        }, order);
-    }
-
-    public Map<Object, List<T>> groupBy(
-            java.util.function.Function<T, Object> classifier) {
-
-        Map<Object, List<T>> result = items.stream()
-                .collect(Collectors.groupingBy(classifier));
-
-        log.info("Grouped items into {} groups", result.size());
-        return result;
-    }
-
-    public long count() {
-        return items.stream().count();
+    private void logSearch(String criteria, long found) {
+        if (found == 0) {
+            log.warn("{}: search '{}' returned no results",
+                    repositoryName, criteria);
+        } else {
+            log.info("{}: search '{}' found {} items",
+                    repositoryName, criteria, found);
+        }
     }
 }
