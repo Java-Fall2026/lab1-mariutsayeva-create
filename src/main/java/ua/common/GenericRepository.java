@@ -1,13 +1,12 @@
-
 package ua.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class GenericRepository<T> {
 
@@ -23,7 +22,6 @@ public class GenericRepository<T> {
 
     public boolean add(T item) {
         Objects.requireNonNull(item);
-
         Object identity = identityExtractor.getIdentity(item);
 
         if (findByIdentity(identity).isPresent()) {
@@ -59,5 +57,54 @@ public class GenericRepository<T> {
                 .filter(item -> Objects.equals(
                         identityExtractor.getIdentity(item), identity))
                 .findFirst();
+    }
+
+    public List<T> findBy(Predicate<T> predicate) {
+        List<T> result = items.stream()
+                .filter(predicate)
+                .collect(Collectors.toList());
+
+        log.info("Found {} matching items", result.size());
+        return result;
+    }
+
+    public Stream<T> stream() {
+        log.info("Creating stream for {} items", items.size());
+        return items.stream();
+    }
+
+    public List<T> getSorted(Comparator<T> comparator, SortOrder order) {
+        Comparator<T> finalComparator = order == SortOrder.DESC
+                ? comparator.reversed()
+                : comparator;
+
+        List<T> result = items.stream()
+                .sorted(finalComparator)
+                .collect(Collectors.toList());
+
+        log.info("Sorted {} items in {} order", result.size(), order);
+        return result;
+    }
+
+    public List<T> getSortedNatural(SortOrder order) {
+        return getSorted((a, b) -> {
+            @SuppressWarnings("unchecked")
+            Comparable<T> comparable = (Comparable<T>) a;
+            return comparable.compareTo(b);
+        }, order);
+    }
+
+    public Map<Object, List<T>> groupBy(
+            java.util.function.Function<T, Object> classifier) {
+
+        Map<Object, List<T>> result = items.stream()
+                .collect(Collectors.groupingBy(classifier));
+
+        log.info("Grouped items into {} groups", result.size());
+        return result;
+    }
+
+    public long count() {
+        return items.stream().count();
     }
 }
