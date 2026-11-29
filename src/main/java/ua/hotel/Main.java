@@ -5,6 +5,7 @@ import ua.common.GenericRepository;
 import ua.common.SortOrder;
 import ua.hotel.model.Booking;
 import ua.hotel.model.HotelPayment;
+import ua.hotel.model.BookingStatus;
 
 import java.time.LocalDate;
 
