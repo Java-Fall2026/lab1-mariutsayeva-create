@@ -3,8 +3,8 @@ package ua.hotel.util;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import ua.hotel.model.Room;
-import ua.hotel.model.RoomType;
+import ua.hotel.Room;
+import ua.hotel.RoomType;
 
 import java.io.IOException;
 import java.nio.file.Files;
