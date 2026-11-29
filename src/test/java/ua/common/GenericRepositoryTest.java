@@ -2,9 +2,9 @@ package ua.common;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ua.hotel.model.Guest;
-import ua.hotel.model.Room;
-import ua.hotel.model.RoomType;
+import ua.hotel.Guest;
+import ua.hotel.Room;
+import ua.hotel.RoomType;
 
 import java.time.LocalDate;
 import java.util.List;
