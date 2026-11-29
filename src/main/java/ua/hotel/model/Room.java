@@ -8,7 +8,13 @@ public record Room(
 
     @Override
     public int compareTo(Room other) {
-        return Integer.compare(this.roomNumber, other.roomNumber);
+        int result = Integer.compare(roomNumber, other.roomNumber);
+        if (result != 0) return result;
+
+        result = type.compareTo(other.type);
+        if (result != 0) return result;
+
+        return Double.compare(pricePerNight, other.pricePerNight);
     }
 
     public int getRoomNumber() {
