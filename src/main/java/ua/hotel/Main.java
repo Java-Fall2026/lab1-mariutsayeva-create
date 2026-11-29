@@ -3,7 +3,8 @@ package ua.hotel;
 
 import ua.common.GenericRepository;
 import ua.common.SortOrder;
-import ua.common.*;
+import ua.hotel.model.Booking;
+import ua.hotel.model.HotelPayment;
 
 import java.time.LocalDate;
 
