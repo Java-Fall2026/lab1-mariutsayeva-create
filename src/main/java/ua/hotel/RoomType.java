@@ -1,5 +1,5 @@
 
-package ua.hotel.model;
+package ua.hotel;
 
 public enum RoomType {
     SINGLE(1.0),
