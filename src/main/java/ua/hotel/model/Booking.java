@@ -1,9 +1,13 @@
+
 package ua.hotel.model;
 
 import ua.hotel.Guest;
 import ua.hotel.Room;
+import ua.hotel.validation.ValidBookingDates;
+
 import java.time.LocalDate;
 
+@ValidBookingDates
 public record Booking(
         String bookingId,
         Guest guest,
