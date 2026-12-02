@@ -1,4 +1,5 @@
 
+
 plugins {
     id 'java'
     id 'application'
@@ -15,9 +16,21 @@ repositories {
 }
 
 dependencies {
+    // Logging
     implementation 'org.slf4j:slf4j-api:2.0.16'
     runtimeOnly 'ch.qos.logback:logback-classic:1.5.16'
 
+    // JSON and YAML
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.2'
+
+    // Jakarta Validation
+    implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+    implementation 'org.hibernate.validator:hibernate-validator:8.0.2.Final'
+    implementation 'org.glassfish:jakarta.el:4.0.2'
+
+    // Tests
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
@@ -37,3 +50,4 @@ tasks.withType(JavaExec).configureEach {
 test {
     useJUnitPlatform()
 }
+
