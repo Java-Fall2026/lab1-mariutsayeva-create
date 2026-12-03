@@ -1,0 +1,16 @@
+
+[
+  {
+    "passportNumber": "XX123456",
+    "firstName": "Test",
+    "lastName": "Guest",
+    "birthDate": "1995-04-12"
+  },
+  {
+    "passportNumber": "YY123456",
+    "firstName": "Broken",
+    "lastName": "Json",
+    "birthDate": "2000-01-01"
+  }
+  THIS IS NOT VALID JSON
+]

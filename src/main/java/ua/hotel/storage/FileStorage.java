@@ -4,7 +4,6 @@ package ua.hotel.storage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import ua.hotel.DataFormat;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,44 +19,47 @@ public class FileStorage<T> {
     public FileStorage(Class<T> type) {
         this.type = type;
 
-        this.jsonMapper = new ObjectMapper();
-        this.jsonMapper.registerModule(new JavaTimeModule());
+        jsonMapper = new ObjectMapper();
+        jsonMapper.registerModule(new JavaTimeModule());
 
-        this.yamlMapper = new ObjectMapper(new YAMLFactory());
-        this.yamlMapper.registerModule(new JavaTimeModule());
+        yamlMapper = new ObjectMapper(new YAMLFactory());
+        yamlMapper.registerModule(new JavaTimeModule());
     }
 
-    public List<T> load(String filePath, DataFormat format)
-            throws IOException {
-
-        ObjectMapper mapper = getMapper(format);
-
-        if (!Files.exists(Path.of(filePath))) {
-            throw new IOException("Файл не знайдено: " + filePath);
-        }
+    public List<T> load(Path file) throws IOException {
+        ObjectMapper mapper = getMapper(file);
 
         return mapper.readValue(
-                Path.of(filePath).toFile(),
+                file.toFile(),
                 mapper.getTypeFactory()
                         .constructCollectionType(List.class, type)
         );
     }
 
-    public void save(List<T> data, String filePath, DataFormat format)
-            throws IOException {
+    public void save(Path file, List<T> items) throws IOException {
+        ObjectMapper mapper = getMapper(file);
 
-        ObjectMapper mapper = getMapper(format);
-
-        Path path = Path.of(filePath);
-        if (path.getParent() != null) {
-            Files.createDirectories(path.getParent());
+        if (file.getParent() != null) {
+            Files.createDirectories(file.getParent());
         }
 
         mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(path.toFile(), data);
+                .writeValue(file.toFile(), items);
     }
 
-    private ObjectMapper getMapper(DataFormat format) {
-        return format == DataFormat.JSON ? jsonMapper : yamlMapper;
+    private ObjectMapper getMapper(Path file) {
+        String name = file.getFileName().toString().toLowerCase();
+
+        if (name.endsWith(".json")) {
+            return jsonMapper;
+        }
+
+        if (name.endsWith(".yaml") || name.endsWith(".yml")) {
+            return yamlMapper;
+        }
+
+        throw new IllegalArgumentException(
+                "Непідтримуваний формат файлу: " + name
+        );
     }
 }

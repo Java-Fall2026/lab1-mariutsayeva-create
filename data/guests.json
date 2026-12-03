@@ -1,0 +1,19 @@
+
+[
+  {"passportNumber":"AA123456","firstName":"Olena","lastName":"Shevchenko","birthDate":"1998-04-12"},
+  {"passportNumber":"BB234567","firstName":"Ivan","lastName":"Petrenko","birthDate":"1995-08-21"},
+  {"passportNumber":"CC345678","firstName":"Maria","lastName":"Kovalenko","birthDate":"2000-01-15"},
+  {"passportNumber":"DD456789","firstName":"Andrii","lastName":"Melnyk","birthDate":"1992-11-03"},
+  {"passportNumber":"EE567890","firstName":"Sofia","lastName":"Bondarenko","birthDate":"2001-06-17"},
+  {"passportNumber":"FF678901","firstName":"Dmytro","lastName":"Tkachenko","birthDate":"1997-09-25"},
+  {"passportNumber":"GG789012","firstName":"Anna","lastName":"Koval","birthDate":"1999-02-08"},
+  {"passportNumber":"HH890123","firstName":"Maksym","lastName":"Shevchuk","birthDate":"1994-12-19"},
+  {"passportNumber":"II901234","firstName":"Iryna","lastName":"Boyko","birthDate":"1996-03-30"},
+  {"passportNumber":"JJ012345","firstName":"Oleh","lastName":"Kravchenko","birthDate":"1993-07-11"},
+  {"passportNumber":"KK123456","firstName":"Natalia","lastName":"Lysenko","birthDate":"1990-05-14"},
+  {"passportNumber":"LL234567","firstName":"Petro","lastName":"Moroz","birthDate":"1989-10-22"},
+  {"passportNumber":"bad!","firstName":"Olha","lastName":"Ivanenko","birthDate":"1998-04-12"},
+  {"passportNumber":"MM456789","firstName":"","lastName":"Hnatiuk","birthDate":"1997-02-14"},
+  {"passportNumber":"NN567890","firstName":"Taras","lastName":"Marchenko","birthDate":"2030-01-01"},
+  {"passportNumber":"AA123456","firstName":"Olena","lastName":"Shevchenko","birthDate":"1998-04-12"}
+]

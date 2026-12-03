@@ -1,118 +1,102 @@
 
 package ua.hotel;
 
-import ua.common.GenericRepository;
-import ua.common.SortOrder;
-import ua.hotel.model.Booking;
-import ua.hotel.model.HotelPayment;
-import ua.hotel.model.BookingStatus;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import ua.hotel.storage.AppConfig;
+import ua.hotel.storage.DataLoader;
+import ua.hotel.storage.FileStorage;
+import ua.hotel.storage.LoadResult;
 
-import java.time.LocalDate;
+import java.nio.file.Path;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
-        // Guests repository
-        GuestRepository guestRepository = new GuestRepository();
+        AppConfig config = new AppConfig();
 
-        Guest guest1 = new Guest(
-                "AB123456", "Ivan", "Petrenko",
-                LocalDate.of(1995, 5, 10)
-        );
+        try (ValidatorFactory factory =
+                     Validation.buildDefaultValidatorFactory()) {
 
-        Guest guest2 = new Guest(
-                "CD654321", "Anna", "Shevchenko",
-                LocalDate.of(1998, 8, 20)
-        );
+            Validator validator = factory.getValidator();
 
-        Guest guest3 = new Guest(
-                "EF987654", "Maria", "Kovalenko",
-                LocalDate.of(2000, 3, 15)
-        );
+            // Завантаження гостей із JSON
+            System.out.println("=== ЗАВАНТАЖЕННЯ ГОСТЕЙ ===");
 
-        guestRepository.add(guest1);
-        guestRepository.add(guest2);
-        guestRepository.add(guest3);
+            GuestRepository guestRepository = new GuestRepository();
+            FileStorage<Guest> guestStorage =
+                    new FileStorage<>(Guest.class);
 
-        // Duplicate demonstration
-        guestRepository.add(guest1);
+            DataLoader<Guest> guestLoader = new DataLoader<>(
+                    guestStorage,
+                    guestRepository,
+                    validator,
+                    Path.of(config.getGuestsFile())
+            );
 
-        System.out.println("All guests: " + guestRepository.getAll());
-        System.out.println("Search by name: "
-                + guestRepository.findByNamePart("Anna"));
-        System.out.println("Guests sorted by name: "
-                + guestRepository.sortByName(SortOrder.ASC));
-        System.out.println("Guests grouped by surname: "
-                + guestRepository.groupByLastName());
-        System.out.println("Guests by birth year: "
-                + guestRepository.countByBirthYear());
-        System.out.println("Total guests: "
-                + guestRepository.totalGuests());
+            LoadResult guestResult = guestLoader.load();
+            guestResult.printSummary();
 
-        // Rooms repository
-        RoomRepository roomRepository = new RoomRepository();
+            System.out.println("Гості в репозиторії:");
+            guestRepository.getAll().forEach(System.out::println);
 
-        Room room1 = new Room(101, RoomType.SINGLE, 850.0);
-        Room room2 = new Room(102, RoomType.DELUXE, 2400.0);
-        Room room3 = new Room(103, RoomType.DOUBLE, 1500.0);
+            // Завантаження кімнат із YAML
+            System.out.println("\n=== ЗАВАНТАЖЕННЯ КІМНАТ ===");
 
-        roomRepository.add(room1);
-        roomRepository.add(room2);
-        roomRepository.add(room3);
+            RoomRepository roomRepository = new RoomRepository();
+            FileStorage<Room> roomStorage =
+                    new FileStorage<>(Room.class);
 
-        System.out.println("\nAll rooms: " + roomRepository.getAll());
-        System.out.println("Rooms by price: "
-                + roomRepository.findByPriceRange(800, 1600));
-        System.out.println("Rooms sorted by price: "
-                + roomRepository.sortByPrice(SortOrder.ASC));
-        System.out.println("Rooms grouped by type: "
-                + roomRepository.groupByType());
-        System.out.println("Room counts by type: "
-                + roomRepository.countByType());
-        System.out.println("Average room price: "
-                + roomRepository.averagePrice());
-        System.out.println("Maximum room price: "
-                + roomRepository.maximumPrice());
+            DataLoader<Room> roomLoader = new DataLoader<>(
+                    roomStorage,
+                    roomRepository,
+                    validator,
+                    Path.of(config.getRoomsFile())
+            );
 
-        // Bookings repository
-        GenericRepository<Booking> bookingRepository =
-                new GenericRepository<>(Booking::bookingId);
+            LoadResult roomResult = roomLoader.load();
+            roomResult.printSummary();
 
-        Booking booking1 = new Booking(
-                "B001",
-                guest1,
-                room1,
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 5),
-                BookingStatus.CONFIRMED
-        );
+            System.out.println("Кімнати в репозиторії:");
+            roomRepository.getAll().forEach(System.out::println);
 
-        bookingRepository.add(booking1);
+            // Обробка пошкодженого JSON
+            System.out.println("\n=== ПЕРЕВІРКА ПОШКОДЖЕНОГО ФАЙЛУ ===");
 
-        System.out.println("\nBookings: "
-                + bookingRepository.getAll());
+            GuestRepository brokenRepository = new GuestRepository();
 
-        // Payments repository
-        GenericRepository<HotelPayment> paymentRepository =
-                new GenericRepository<>(HotelPayment::paymentId);
+            DataLoader<Guest> brokenLoader = new DataLoader<>(
+                    guestStorage,
+                    brokenRepository,
+                    validator,
+                    Path.of(config.getBrokenFile())
+            );
 
-        HotelPayment payment1 = new HotelPayment(
-                "P001",
-                booking1,
-                3400.0,
-                LocalDate.of(2026, 12, 1)
-        );
+            LoadResult brokenResult = brokenLoader.load();
+            brokenResult.printSummary();
 
-        paymentRepository.add(payment1);
+            // Збереження завантажених даних
+            System.out.println("\n=== ЗБЕРЕЖЕННЯ ДАНИХ ===");
 
-        System.out.println("\nPayments: "
-                + paymentRepository.getAll());
+            Path savedGuests = Path.of("data/guests-saved.json");
+            Path savedRooms = Path.of("data/rooms-saved.yaml");
 
-        // Removal demonstration
-        guestRepository.removeByIdentity("CD654321");
+            guestStorage.save(savedGuests, guestRepository.getAll());
+            roomStorage.save(savedRooms, roomRepository.getAll());
 
-        System.out.println("Guests after removal: "
-                + guestRepository.getAll());
+            System.out.println("Гостей збережено у: " + savedGuests);
+            System.out.println("Кімнати збережено у: " + savedRooms);
+
+            // Повторне читання збережених файлів
+            System.out.println("\n=== ПОВТОРНЕ ЧИТАННЯ ===");
+
+            System.out.println("Повторно прочитано гостей: "
+                    + guestStorage.load(savedGuests).size());
+
+            System.out.println("Повторно прочитано кімнат: "
+                    + roomStorage.load(savedRooms).size());
+        }
     }
 }
